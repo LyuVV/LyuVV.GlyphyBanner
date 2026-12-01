@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/LyuVV.GlyphyBanner/LyuVV.GlyphyBanner.csproj" />
+  <Project Path="samples/LyuVV.GlyphyBanner.Sample/LyuVV.GlyphyBanner.Sample.csproj" />
+  <Project Path="tests/LyuVV.GlyphyBanner.Tests/LyuVV.GlyphyBanner.Tests.csproj" />
+</Solution>
