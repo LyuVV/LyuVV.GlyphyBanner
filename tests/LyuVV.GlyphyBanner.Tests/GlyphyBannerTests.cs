@@ -114,6 +114,105 @@ public class GlyphyBannerTests
         Assert.Equal(GlyphyBanner.Render("Hi"), writer.ToString());
     }
 
+    [Fact]
+    public void Render_WithSufficientWidth_MatchesUnwrappedBanner()
+    {
+        Assert.Equal(GlyphyBanner.Render("Hi"), GlyphyBanner.Render("Hi", 100));
+    }
+
+    [Fact]
+    public void Render_WithSmallWidth_WrapsAtGlyphBoundaries()
+    {
+        Assert.Equal(GlyphyBanner.Render("He") + GlyphyBanner.Render("llo"), GlyphyBanner.Render("Hello", 15));
+    }
+
+    [Fact]
+    public void Render_WithGlyphWiderThanLimit_KeepsGlyphIntact()
+    {
+        Assert.Equal(GlyphyBanner.Render("W"), GlyphyBanner.Render("W", 1));
+    }
+
+    [Fact]
+    public void Render_WithWidth_HandlesMultipleInputLines()
+    {
+        Assert.Equal(
+            GlyphyBanner.Render("A", 10) + GlyphyBanner.Render("B", 10),
+            GlyphyBanner.Render("A\nB", 10));
+    }
+
+    [Fact]
+    public void Render_WithAutoWidth_UsesConsoleWidth()
+    {
+        var text = new string('W', 20);
+
+        Assert.Equal(GlyphyBanner.Render(text, SafeConsoleWidth), GlyphyBanner.Render(text, GlyphyBanner.UseConsoleWidth));
+    }
+
+    [Fact]
+    public void Render_WithNullTextAndWidth_ThrowsArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => GlyphyBanner.Render(null!, 20));
+    }
+
+    [Fact]
+    public void Print_WithWidth_WritesWrappedBanner()
+    {
+        using var writer = new StringWriter();
+
+        GlyphyBanner.Print("Hello", writer, 15);
+
+        Assert.Equal(GlyphyBanner.Render("Hello", 15), writer.ToString());
+    }
+
+    [Fact]
+    public void Print_WithWidth_WritesToConsole()
+    {
+        var original = Console.Out;
+        using var writer = new StringWriter();
+        try
+        {
+            Console.SetOut(writer);
+
+            GlyphyBanner.Print("Hello", 15);
+        }
+        finally
+        {
+            Console.SetOut(original);
+        }
+
+        Assert.Equal(GlyphyBanner.Render("Hello", 15), writer.ToString());
+    }
+
+    [Fact]
+    public void Print_WithNullWriterAndWidth_ThrowsArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => GlyphyBanner.Print("Hi", null!, 20));
+    }
+
+    private static int SafeConsoleWidth
+    {
+        get
+        {
+            try
+            {
+                var width = Console.WindowWidth;
+                return width > 0 ? width : 80;
+            }
+            catch (IOException)
+            {
+                return 80;
+            }
+            catch (InvalidOperationException)
+            {
+                return 80;
+            }
+            catch (PlatformNotSupportedException)
+            {
+                return 80;
+            }
+        }
+    }
+
     private static string Normalize(string value) => value.Replace("\r\n", "\n");
 
     private static string[] SplitLines(string value) => value.Split(LineSeparators, StringSplitOptions.None);

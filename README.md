@@ -3,6 +3,8 @@
 [![CI](https://github.com/LyuVV/LyuVV.GlyphyBanner/actions/workflows/ci.yml/badge.svg)](https://github.com/LyuVV/LyuVV.GlyphyBanner/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/LyuVV.GlyphyBanner.svg)](https://www.nuget.org/packages/LyuVV.GlyphyBanner/)
 
+![LyuVV.GlyphyBanner icon](icon.png)
+
 A lightweight, dependency-free .NET library that renders text as six-row ASCII-art banners. It targets `netstandard2.0`, so it can be used from .NET Framework 4.6.1+, .NET Core 2.0+, and modern .NET.
 
 ## Installation
@@ -36,6 +38,29 @@ Output:
 The built-in font supports A-Z, a-z, 0-9, common punctuation, brackets and operators. Unsupported characters are rendered as spaces. Line breaks in the input produce consecutive banners.
 
 To write to any `TextWriter`, use `GlyphyBanner.Print(text, writer)`.
+
+### Width-limited banners
+
+Long banners can be wrapped so that each rendered row stays within a given width. Wrapping happens at glyph boundaries, so glyphs are never split. All original overloads keep their behavior; the width-limited API is additive.
+
+```csharp
+// Wrap to an explicit width of 60 characters.
+string wrapped = GlyphyBanner.Render("A very long banner text", 60);
+GlyphyBanner.Print("A very long banner text", 60);
+
+// Wrap to the current console width (80 columns when unavailable).
+GlyphyBanner.Print("A very long banner text", GlyphyBanner.UseConsoleWidth);
+
+// Write a wrapped banner to any TextWriter.
+using var writer = new StringWriter();
+GlyphyBanner.Print("A very long banner text", writer, 60);
+```
+
+The sample app exposes the same feature through `--width` (use `0` for the console width):
+
+```dotnetcli
+dotnet run --project samples/LyuVV.GlyphyBanner.Sample -- "Hello, World!" --width 20
+```
 
 ## Repository layout
 

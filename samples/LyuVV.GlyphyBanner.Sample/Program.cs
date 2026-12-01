@@ -7,11 +7,20 @@ var textArgument = new Argument<string>("text")
     DefaultValueFactory = _ => "Hello, World!"
 };
 
-var rootCommand = new RootCommand("Renders text as an ASCII-art banner.")
+var widthOption = new Option<int>("--width")
 {
-    textArgument
+    Description = "Maximum banner width in characters (0 = console width).",
+    DefaultValueFactory = _ => 0
 };
 
-rootCommand.SetAction(parseResult => GlyphyBanner.Print(parseResult.GetValue(textArgument) ?? string.Empty));
+var rootCommand = new RootCommand("Renders text as an ASCII-art banner.")
+{
+    textArgument,
+    widthOption
+};
+
+rootCommand.SetAction(parseResult => GlyphyBanner.Print(
+    parseResult.GetValue(textArgument) ?? string.Empty,
+    parseResult.GetValue(widthOption)));
 
 return rootCommand.Parse(args).Invoke();
