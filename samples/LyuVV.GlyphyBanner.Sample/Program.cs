@@ -13,14 +13,28 @@ var widthOption = new Option<int>("--width")
     DefaultValueFactory = _ => 0
 };
 
+var colorOption = new Option<ConsoleColor?>("--color")
+{
+    Description = "Foreground color, for example Red, Green or DarkCyan."
+};
+
 var rootCommand = new RootCommand("Renders text as an ASCII-art banner.")
 {
     textArgument,
-    widthOption
+    widthOption,
+    colorOption
 };
 
-rootCommand.SetAction(parseResult => GlyphyBanner.Print(
-    parseResult.GetValue(textArgument) ?? string.Empty,
-    parseResult.GetValue(widthOption)));
+rootCommand.SetAction(parseResult =>
+{
+    var text = parseResult.GetValue(textArgument) ?? string.Empty;
+    var width = parseResult.GetValue(widthOption);
+    var color = parseResult.GetValue(colorOption);
+
+    if (color.HasValue)
+        GlyphyBanner.Print(text, width, color.Value);
+    else
+        GlyphyBanner.Print(text, width);
+});
 
 return rootCommand.Parse(args).Invoke();

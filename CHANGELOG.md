@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-03
+
+### Added
+
+- Foreground color support via `ConsoleColor` overloads of `Render` and `Print`, encoded as ANSI escape sequences.
+- Color and width can be combined in a single call.
+- `--color` option in the sample app.
+
+All existing overloads keep their original behavior.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added

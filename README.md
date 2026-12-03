@@ -62,6 +62,25 @@ The sample app exposes the same feature through `--width` (use `0` for the conso
 dotnet run --project samples/LyuVV.GlyphyBanner.Sample -- "Hello, World!" --width 20
 ```
 
+### Colors
+
+Any `ConsoleColor` can be used as the foreground color. The color is encoded as ANSI escape sequences, so it works in modern terminals and is preserved when writing to a `TextWriter`.
+
+```csharp
+string colored = GlyphyBanner.Render("Hi", ConsoleColor.DarkCyan);
+GlyphyBanner.Print("Hi", ConsoleColor.DarkCyan);
+
+// Combine color with width limiting.
+GlyphyBanner.Print("A very long banner text", 60, ConsoleColor.Green);
+GlyphyBanner.Print("A very long banner text", writer, 60, ConsoleColor.Green);
+```
+
+The sample app accepts `--color`:
+
+```dotnetcli
+dotnet run --project samples/LyuVV.GlyphyBanner.Sample -- "Hello, World!" --color DarkCyan
+```
+
 ## Repository layout
 
 ```text

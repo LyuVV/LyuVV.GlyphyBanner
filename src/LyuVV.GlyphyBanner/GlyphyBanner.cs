@@ -59,6 +59,40 @@ public static class GlyphyBanner
     }
 
     /// <summary>
+    /// Renders text as an ASCII-art banner in the specified foreground color.
+    /// </summary>
+    /// <param name="text">The text to render; line breaks are preserved.</param>
+    /// <param name="color">The foreground color, encoded as ANSI escape sequences.</param>
+    /// <returns>A colored multiline string containing the rendered banner.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="color"/> is not a defined console color.</exception>
+    public static string Render(string text, ConsoleColor color)
+    {
+        if (text is null)
+            throw new ArgumentNullException(nameof(text));
+
+        return WithColor(RenderLines(SplitLines(text)), color);
+    }
+
+    /// <summary>
+    /// Renders a width-limited ASCII-art banner in the specified foreground color.
+    /// </summary>
+    /// <param name="text">The text to render; line breaks are preserved.</param>
+    /// <param name="maxWidth">Maximum rendered row width; see <see cref="Render(string, int)"/>.</param>
+    /// <param name="color">The foreground color, encoded as ANSI escape sequences.</param>
+    /// <returns>A colored multiline string containing the rendered banner.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="color"/> is not a defined console color.</exception>
+    public static string Render(string text, int maxWidth, ConsoleColor color)
+    {
+        if (text is null)
+            throw new ArgumentNullException(nameof(text));
+
+        var width = ResolveWidth(maxWidth, () => Console.WindowWidth);
+        return WithColor(RenderLines(WrapLines(SplitLines(text), width)), color);
+    }
+
+    /// <summary>
     /// Writes a rendered banner to <see cref="Console.Out"/>.
     /// </summary>
     /// <param name="text">The text to render.</param>
@@ -105,6 +139,65 @@ public static class GlyphyBanner
 
         writer.Write(Render(text, maxWidth));
     }
+
+    /// <summary>
+    /// Writes a colored banner to <see cref="Console.Out"/>.
+    /// </summary>
+    /// <param name="text">The text to render.</param>
+    /// <param name="color">The foreground color.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="color"/> is not a defined console color.</exception>
+    public static void Print(string text, ConsoleColor color) => Print(text, Console.Out, color);
+
+    /// <summary>
+    /// Writes a colored banner to the specified writer.
+    /// </summary>
+    /// <param name="text">The text to render.</param>
+    /// <param name="writer">The writer that receives the banner.</param>
+    /// <param name="color">The foreground color.</param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="text"/> or <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="color"/> is not a defined console color.</exception>
+    public static void Print(string text, TextWriter writer, ConsoleColor color)
+    {
+        if (writer is null)
+            throw new ArgumentNullException(nameof(writer));
+
+        writer.Write(Render(text, color));
+    }
+
+    /// <summary>
+    /// Writes a colored, width-limited banner to <see cref="Console.Out"/>.
+    /// </summary>
+    /// <param name="text">The text to render.</param>
+    /// <param name="maxWidth">Maximum rendered row width; see <see cref="Render(string, int)"/>.</param>
+    /// <param name="color">The foreground color.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="color"/> is not a defined console color.</exception>
+    public static void Print(string text, int maxWidth, ConsoleColor color) => Print(text, Console.Out, maxWidth, color);
+
+    /// <summary>
+    /// Writes a colored, width-limited banner to the specified writer.
+    /// </summary>
+    /// <param name="text">The text to render.</param>
+    /// <param name="writer">The writer that receives the banner.</param>
+    /// <param name="maxWidth">Maximum rendered row width; see <see cref="Render(string, int)"/>.</param>
+    /// <param name="color">The foreground color.</param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="text"/> or <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="color"/> is not a defined console color.</exception>
+    public static void Print(string text, TextWriter writer, int maxWidth, ConsoleColor color)
+    {
+        if (writer is null)
+            throw new ArgumentNullException(nameof(writer));
+
+        writer.Write(Render(text, maxWidth, color));
+    }
+
+    private static string WithColor(string banner, ConsoleColor color) =>
+        AnsiColor.Foreground(color) + banner + AnsiColor.Reset;
 
     private static string[] SplitLines(string text) => text.Split(LineSeparators, StringSplitOptions.None);
 
